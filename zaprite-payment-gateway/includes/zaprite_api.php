@@ -15,7 +15,7 @@ class API {
 		$this->api_key = $api_key;
 	}
 
-	public function createCharge( $amount, $currency, $order_id ) {
+	public function createCharge( $amount, $currency, $order_id, $back_url = null ) {
 
 		error_log( "ZAPRITE: URL $this->api_url" );
 
@@ -46,6 +46,10 @@ class API {
 			'externalOrderId'     => "$order_number",
 			'externalUniqId'      => $key,
 		);
+		// Zaprite copies backUrl into the checkoutUrl it returns.
+		if ( is_string( $back_url ) && '' !== $back_url ) {
+			$data['backUrl'] = $back_url;
+		}
 		$query_params        = array(
 			'wooPluginVersion' => ZAPRITE_WOOCOMMERCE_VERSION,
 		);

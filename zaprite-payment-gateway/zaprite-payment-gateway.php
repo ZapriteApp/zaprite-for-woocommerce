@@ -4,7 +4,7 @@
  * Plugin Name: Zaprite Payment Gateway
  * Plugin URI: https://github.com/ZapriteApp/zaprite-for-woocommerce
  * Description: Accept bitcoin (on-chain and lightning) and fiat payments in one unified Zaprite Checkout.
- * Version: 1.0.9
+ * Version: 1.0.10
  * Author: zaprite
  * Author URI: https://zaprite.com
  * Text Domain: zaprite-payment-gateway
@@ -23,7 +23,7 @@ define(
 );
 
 
-define( 'ZAPRITE_WOOCOMMERCE_VERSION', '1.0.9' );
+define( 'ZAPRITE_WOOCOMMERCE_VERSION', '1.0.10' );
 
 define( 'WC_PAYMENT_GATEWAY_ZAPRITE_FILE', __FILE__ );
 define( 'WC_PAYMENT_GATEWAY_ZAPRITE_URL', plugins_url( '', WC_PAYMENT_GATEWAY_ZAPRITE_FILE ) );
@@ -196,8 +196,11 @@ function zaprite_server_init() {
 			$total_in_smallest_unit = Utils::to_smallest_unit( $amount, $currency );
 			error_log( "ZAPRITE: currency in smallest unit $total_in_smallest_unit $currency" );
 
+			$checkout_page_id  = get_option( 'woocommerce_checkout_page_id' );
+			$checkout_page_url = get_permalink( $checkout_page_id );
+
 			// Call the Zaprite public api to create the invoice
-			$r = $this->api->createCharge( $total_in_smallest_unit, $currency, $order_id );
+			$r = $this->api->createCharge( $total_in_smallest_unit, $currency, $order_id, $checkout_page_url );
 
 			if ( 200 === $r['status'] ) {
 				$resp   = $r['response'];
@@ -212,11 +215,17 @@ function zaprite_server_init() {
 				$order->add_meta_data( 'zaprite_order_id', $order_id, true );
 				$order->add_meta_data( 'zaprite_order_link', "$zaprite_url/order/$order_id", true );
 				$order->save();
-				$callback          = base64_encode( $order->get_checkout_order_received_url() );
-				$checkout_page_id  = get_option( 'woocommerce_checkout_page_id' );
-				$checkout_page_url = get_permalink( $checkout_page_id );
-				$backUrl           = urlencode( $checkout_page_url );
-				$redirect_url      = "$zaprite_pay_url/order/$order_id?backUrl=$backUrl";
+				$callback = base64_encode( $order->get_checkout_order_received_url() );
+				// The checkoutUrl returned by Zaprite carries the access token of
+				// the order and must be used as is. The link built here is only
+				// a fallback for a response without that field.
+				$checkout_url = isset( $resp['checkoutUrl'] ) ? $resp['checkoutUrl'] : '';
+				if ( is_string( $checkout_url ) && '' !== $checkout_url ) {
+					$redirect_url = $checkout_url;
+				} else {
+					$backUrl      = urlencode( $checkout_page_url );
+					$redirect_url = "$zaprite_pay_url/order/$order_id?backUrl=$backUrl";
+				}
 				return array(
 					'result'   => 'success',
 					'redirect' => $redirect_url,

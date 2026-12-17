@@ -4,7 +4,7 @@ Tags: payment, gateway, woocommerce, bitcoin, lightning
 Requires at least: 6.4.0
 Tested up to: 7.1.0
 Requires PHP: 7.2
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: MIT
 License URI: https://mit-license.org/
 
@@ -42,6 +42,9 @@ https://youtu.be/ohepHnGE3Tk?si=LEV1z86-BQOgB3i6
 
 == Changelog ==
 
+= 1.0.10 =
+* Update: Send customers to the secure checkout link returned by Zaprite.
+
 = 1.0.9 =
 * Bug Fix: Support WordPress REST callbacks with all permalink settings.
 
@@ -73,6 +76,9 @@ https://youtu.be/ohepHnGE3Tk?si=LEV1z86-BQOgB3i6
 * Initial release: Zaprite payment gateway with Bitcoin, Lightning and card Checkout support.
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+* Required update: older versions send customers to a checkout link that will stop working for new orders.
 
 = 1.0.9 =
 * Support WordPress REST callbacks with all permalink settings.
